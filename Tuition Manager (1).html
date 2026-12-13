@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tuition Manager</title>
+<meta name="claude:search" content="A tuition manager for tutors with a monthly calendar, fixed class schedules, notes and notices, fee tracking with a monthly summary, backup and restore, and an English or Bangla interface. Glass style iOS look. Data is saved in the browser.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#e8edf6;--card:rgba(255,255,255,.55);--sheet:rgba(255,255,255,.84);--seg:rgba(120,120,128,.16);--segon:rgba(255,255,255,.95);--tx:#101319;--mut:#5d6573;--bd:rgba(255,255,255,.75);--ac:#007aff;--acs:rgba(0,122,255,.14);--dg:#ff3b30;--ok:#34c759;--fld:rgba(255,255,255,.55);--sdw:0 8px 32px rgba(30,45,90,.12),inset 0 1px 0 rgba(255,255,255,.6)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#05070d;--card:rgba(44,48,64,.45);--sheet:rgba(30,33,46,.84);--seg:rgba(118,118,128,.3);--segon:rgba(99,99,102,.7);--tx:#f2f4f8;--mut:#9aa1b1;--bd:rgba(255,255,255,.13);--ac:#0a84ff;--acs:rgba(10,132,255,.24);--dg:#ff453a;--ok:#30d158;--fld:rgba(255,255,255,.08);--sdw:0 8px 32px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.08);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#05070d;--card:rgba(44,48,64,.45);--sheet:rgba(30,33,46,.84);--seg:rgba(118,118,128,.3);--segon:rgba(99,99,102,.7);--tx:#f2f4f8;--mut:#9aa1b1;--bd:rgba(255,255,255,.13);--ac:#0a84ff;--acs:rgba(10,132,255,.24);--dg:#ff453a;--ok:#30d158;--fld:rgba(255,255,255,.08);--sdw:0 8px 32px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.08);color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Noto Sans Bengali","Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(42vmax 42vmax at 8% 4%,rgba(0,122,255,.38),transparent 62%),radial-gradient(36vmax 36vmax at 96% 18%,rgba(175,82,222,.3),transparent 62%),radial-gradient(46vmax 46vmax at 45% 108%,rgba(52,199,89,.26),transparent 62%)}
+#app{max-width:640px;margin:0 auto;padding:14px 14px 170px}
+h1{font-size:30px;font-weight:700;letter-spacing:-.025em;margin:6px 4px 14px}
+.card,.sh,.nav{background:var(--card);-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);border:1px solid var(--bd);box-shadow:var(--sdw)}
+.card{border-radius:22px;padding:16px;margin-bottom:12px}
+.tabs{display:flex;background:var(--seg);padding:3px;border-radius:12px;gap:2px}
+.tabs button{flex:1;border:0;background:transparent;color:var(--tx);border-radius:9px;font:inherit;font-size:13px;font-weight:600;padding:8px 4px}
+.tabs button.on{background:var(--segon);box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.nav{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px));max-width:616px;margin:0 auto;display:flex;padding:6px;border-radius:26px;background:var(--sheet);z-index:5}
+.nav button{flex:1;background:transparent;border:0;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:2px;font:inherit;font-size:10.5px;font-weight:600;padding:7px 0;border-radius:19px}
+.nav button.on{color:var(--ac);background:var(--acs)}
+.row{display:flex;align-items:center;gap:8px}.sp{justify-content:space-between}
+.mh{font-weight:700;font-size:17px;letter-spacing:-.01em}
+.ib{border:0;background:var(--fld);color:var(--ac);border-radius:11px;padding:8px 14px;font:inherit;font-weight:600}
+.ib.sm{padding:6px 12px;font-size:13px}
+.ib.pri{background:var(--ac);color:#fff}.ib.ok{background:var(--ok);color:#fff}.ib.bad{background:var(--dg);color:#fff}.ib.dg{color:var(--dg)}
+.ib.cir{width:36px;height:36px;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:10px}
+.dn{text-align:center;font-size:10px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--mut)}
+.c{aspect-ratio:1/1.05;border:0;border-radius:12px;padding:3px;background:var(--fld);color:var(--tx);font:inherit;font-size:13px;font-weight:500;display:flex;flex-direction:column;align-items:center;gap:2px}
+.c.t{background:var(--ac);color:#fff;font-weight:700}.c.s{outline:2px solid var(--ac);outline-offset:-2px}.c.t.s{outline-color:var(--tx)}
+.dots{display:flex;flex-wrap:wrap;gap:2px;justify-content:center}
+.dot{width:6px;height:6px;border-radius:50%}.sq{width:6px;height:6px;background:var(--dg)}
+.ses{display:flex;gap:10px;padding:12px 0;border-top:1px solid rgba(120,120,128,.22)}
+.ses:first-of-type{border-top:0}
+.bar{width:4px;border-radius:3px;flex:none}
+.tm,.mut{color:var(--mut);font-size:13px}.tm{font-variant-numeric:tabular-nums}
+.nm{font-weight:650}
+.done .nm{text-decoration:line-through;opacity:.6}.cancel .nm{text-decoration:line-through;color:var(--dg)}
+.chip{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;background:var(--acs);color:var(--ac);font-weight:600}
+.chip.n{background:rgba(255,59,48,.12);color:var(--dg)}.chip.g{background:rgba(52,199,89,.16);color:var(--ok)}
+.alert{border-left:4px solid var(--ok)}
+.prog{height:6px;border-radius:3px;background:var(--seg);overflow:hidden;margin-top:5px}
+.prog i{display:block;height:100%;background:var(--ac);border-radius:3px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px;text-align:center}
+.stats div{background:var(--fld);border-radius:14px;padding:10px 4px}
+.stats b{display:block;font-size:18px}
+.fab{position:fixed;right:16px;bottom:calc(86px + env(safe-area-inset-bottom,0px));padding:14px 22px;border-radius:99px;border:0;background:var(--ac);color:#fff;font:inherit;font-weight:600;box-shadow:0 10px 28px rgba(0,122,255,.38);z-index:4}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.28);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);display:flex;align-items:flex-end;justify-content:center;z-index:9}
+.sh{background:var(--sheet);width:100%;max-width:640px;border-radius:28px 28px 0 0;padding:12px 16px calc(16px + env(safe-area-inset-bottom,0px));max-height:92vh;overflow:auto}
+.sh::before{content:"";display:block;width:40px;height:5px;border-radius:3px;background:rgba(120,120,128,.4);margin:0 auto 12px}
+label{display:block;font-size:12px;font-weight:600;letter-spacing:.02em;color:var(--mut);margin:10px 0 3px}
+input,textarea,select{width:100%;padding:11px;border:1px solid var(--bd);border-radius:12px;background:var(--fld);color:var(--tx);font:inherit}
+textarea{min-height:84px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.days{display:flex;gap:5px;flex-wrap:wrap}
+.days button{padding:8px 10px;border:0;border-radius:10px;background:var(--fld);color:var(--tx);font:inherit;font-size:13px;font-weight:600}
+.days button.on{background:var(--ac);color:#fff}
+.empty{color:var(--mut);text-align:center;padding:18px 0}
+.soon{border-left-color:var(--ac)}
+a.ib{text-decoration:none;display:inline-block}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const L={en:{app:'Tuition Manager',tab_cal:'Calendar',tab_tui:'Tuitions',tab_fee:'Fees',tab_note:'Notes',tab_set:'Settings',today:'Today',cm:'{0} classes this month',add:'+ Add',fab_tui:'Tuition',fab_note:'Note',fab_pay:'Payment',nod:'No classes or notes this day',done:'Done',canc:'Cancelled',notice:'Notice',note:'Note',pinned:'Pinned',no_tui:'No tuitions yet. Tap “+ Tuition” to add one.',no_notes:'No notes yet. Tap “+ Note” to add one.',once:'One-time: {0}',every:'Every {0} (from {1})',prog:'Month {2}: {0}/{1} classes',edit:'Edit',del:'Delete',conf:'Tap again to confirm',cancel:'Cancel',save:'Save',f_add:'Add tuition',f_edit:'Edit tuition',f_name:'Student / Tuition name',f_sub:'Subject',f_t1:'Start time',f_t2:'End time',f_rep:'Repeat',f_wk:'Weekly (fixed days)',f_one:'One-time (fixed date)',f_days:'Days',f_from:'Starting from',f_date:'Date',f_place:'Place / phone',f_fee:'Monthly fee (৳)',f_cyc:'Classes per month (reminder after this many Done)',f_col:'Colour',e_name:'Please enter a name',e_day:'Pick at least one day',e_date:'Pick a date',e_title:'Please enter a title',n_add:'Add note / notice',n_type:'Type',n_imp:'Notice (important)',n_title:'Title',n_text:'Details',n_date:'Date (optional, shows on calendar)',n_pin:'Pin to top',a_t:'Month complete: {0}',a_b:'{0} of {1} classes are done. Time to collect the monthly fee{2}.',a_c:'Fee collected & new month',a_n:'Start new month',fe_col:'Collected',fe_exp:'Expected',fe_due:'Due',fe_fee:'Fee',fe_cl:'{0} classes done',fe_rec:'Record payment',fe_hist:'Payments',no_pay:'No payments this month',p_tui:'Tuition',p_amt:'Amount (৳)',p_date:'Date',p_note:'Note (optional)',e_amt:'Enter a valid amount',s_lang:'Language',s_bk:'Backup & transfer',s_bkd:'Copy this backup code and paste it into the Restore box on another device, or keep it safe.',s_copy:'Copy backup code',s_cd:'Copied',s_rs:'Restore',s_warn:'Restoring replaces all data on this device.',s_paste:'Paste backup code here',s_ok:'Data restored',s_bad:'Invalid backup code',f_phone:'Student / parent phone',call:'Call',wa:'WhatsApp',ex_btn:'Extra class',resch:'Reschedule',x_ex:'Extra class',x_rs:'Reschedule class',x_tag_ex:'Extra',x_tag_rs:'Rescheduled',x_rm:'Remove',x_from:'Original date: {0}',rep:'Report',r_title:'Tuition report: {0}',r_cls:'Classes done: {0}',r_can:'Cancelled: {0}',r_dates:'Dates: {0}',r_fee:'Monthly fee: ৳{0}',r_paid:'Paid: ৳{0}',r_due:'Due: ৳{0}',copy:'Copy',copied:'Copied',share_wa:'Send on WhatsApp',soon_in:'Starts in {0} min',soon_now:'Class time',s_lead:'Class reminder (while the app is open)',s_off:'Off',s_min:'{0} min before',close:'Close',mo_n:'Month {0}',mo_hist:'Completed months',mo_none:'No completed months yet',cl:'classes',paid:'Paid',mark_paid:'Mark paid',done_list:'Completed ({0})',free_l:'Flexible: any day, tick when taught',f_free:'Flexible (any day, tick when taught)'},
+bn:{app:'টিউশন ম্যানেজার',tab_cal:'ক্যালেন্ডার',tab_tui:'টিউশন',tab_fee:'ফি',tab_note:'নোট',tab_set:'সেটিংস',today:'আজ',cm:'এই মাসে {0}টি ক্লাস',add:'+ যোগ',fab_tui:'টিউশন',fab_note:'নোট',fab_pay:'পেমেন্ট',nod:'এই দিনে কোনো ক্লাস বা নোট নেই',done:'সম্পন্ন',canc:'বাতিল',notice:'নোটিশ',note:'নোট',pinned:'পিন করা',no_tui:'এখনো কোনো টিউশন নেই। “+ টিউশন” চাপুন।',no_notes:'এখনো কোনো নোট নেই। “+ নোট” চাপুন।',once:'একবার: {0}',every:'প্রতি {0} ({1} থেকে)',prog:'মাস {2}: {0}/{1} ক্লাস',edit:'এডিট',del:'মুছুন',conf:'নিশ্চিত করতে আবার চাপুন',cancel:'বাতিল করুন',save:'সংরক্ষণ',f_add:'টিউশন যোগ করুন',f_edit:'টিউশন এডিট',f_name:'শিক্ষার্থী / টিউশনের নাম',f_sub:'বিষয়',f_t1:'শুরুর সময়',f_t2:'শেষের সময়',f_rep:'পুনরাবৃত্তি',f_wk:'সাপ্তাহিক (নির্দিষ্ট দিন)',f_one:'একবার (নির্দিষ্ট তারিখ)',f_days:'দিনসমূহ',f_from:'শুরুর তারিখ',f_date:'তারিখ',f_place:'স্থান / ফোন',f_fee:'মাসিক ফি (৳)',f_cyc:'মাসে ক্লাস সংখ্যা (এতগুলো সম্পন্ন হলে রিমাইন্ডার)',f_col:'রঙ',e_name:'নাম লিখুন',e_day:'কমপক্ষে একটি দিন বাছুন',e_date:'তারিখ বাছুন',e_title:'শিরোনাম লিখুন',n_add:'নোট / নোটিশ যোগ করুন',n_type:'ধরন',n_imp:'নোটিশ (গুরুত্বপূর্ণ)',n_title:'শিরোনাম',n_text:'বিবরণ',n_date:'তারিখ (ঐচ্ছিক, ক্যালেন্ডারে দেখাবে)',n_pin:'উপরে পিন করুন',a_t:'মাস পূর্ণ: {0}',a_b:'{1}টির মধ্যে {0}টি ক্লাস সম্পন্ন। মাসিক ফি নেওয়ার সময় হয়েছে{2}।',a_c:'ফি পেয়েছি ও নতুন মাস',a_n:'নতুন মাস শুরু',fe_col:'আদায়',fe_exp:'প্রত্যাশিত',fe_due:'বাকি',fe_fee:'ফি',fe_cl:'{0}টি ক্লাস সম্পন্ন',fe_rec:'পেমেন্ট যোগ করুন',fe_hist:'পেমেন্ট তালিকা',no_pay:'এই মাসে কোনো পেমেন্ট নেই',p_tui:'টিউশন',p_amt:'পরিমাণ (৳)',p_date:'তারিখ',p_note:'নোট (ঐচ্ছিক)',e_amt:'সঠিক পরিমাণ লিখুন',s_lang:'ভাষা',s_bk:'ব্যাকআপ ও ট্রান্সফার',s_bkd:'এই ব্যাকআপ কোড কপি করে অন্য ডিভাইসের রিস্টোর বক্সে পেস্ট করুন, অথবা নিরাপদে রেখে দিন।',s_copy:'ব্যাকআপ কোড কপি',s_cd:'কপি হয়েছে',s_rs:'রিস্টোর',s_warn:'রিস্টোর করলে এই ডিভাইসের সব ডেটা প্রতিস্থাপিত হবে।',s_paste:'এখানে ব্যাকআপ কোড পেস্ট করুন',s_ok:'ডেটা রিস্টোর হয়েছে',s_bad:'ব্যাকআপ কোড সঠিক নয়',f_phone:'শিক্ষার্থী / অভিভাবকের ফোন',call:'কল',wa:'হোয়াটসঅ্যাপ',ex_btn:'অতিরিক্ত ক্লাস',resch:'রিশিডিউল',x_ex:'অতিরিক্ত ক্লাস',x_rs:'ক্লাস রিশিডিউল',x_tag_ex:'অতিরিক্ত',x_tag_rs:'রিশিডিউল',x_rm:'সরান',x_from:'আগের তারিখ: {0}',rep:'রিপোর্ট',r_title:'টিউশন রিপোর্ট: {0}',r_cls:'সম্পন্ন ক্লাস: {0}',r_can:'বাতিল: {0}',r_dates:'তারিখ: {0}',r_fee:'মাসিক ফি: ৳{0}',r_paid:'পরিশোধ: ৳{0}',r_due:'বাকি: ৳{0}',copy:'কপি',copied:'কপি হয়েছে',share_wa:'হোয়াটসঅ্যাপে পাঠান',soon_in:'{0} মিনিট পরে শুরু',soon_now:'ক্লাসের সময়',s_lead:'ক্লাস রিমাইন্ডার (অ্যাপ খোলা থাকলে)',s_off:'বন্ধ',s_min:'{0} মিনিট আগে',close:'বন্ধ করুন',mo_n:'মাস {0}',mo_hist:'সম্পন্ন মাস',mo_none:'এখনো কোনো মাস সম্পন্ন হয়নি',cl:'ক্লাস',paid:'পরিশোধিত',mark_paid:'পরিশোধ হয়েছে',done_list:'সম্পন্ন ({0})',free_l:'নির্দিষ্ট দিন নেই, পড়ালে টিক দিন',f_free:'ফ্লেক্সিবল (যেকোনো দিন, পড়ালে টিক দিন)'}};
+const DN={en:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],bn:['রবি','সোম','মঙ্গল','বুধ','বৃহ','শুক্র','শনি']};
+const MN={en:['January','February','March','April','May','June','July','August','September','October','November','December'],bn:['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর']};
+const COLS=['#2a6f5c','#c2562f','#3b6fc2','#a8499c','#b38a1c','#4a8f2e','#d0486b','#6a5acd'];
+let S={tuitions:[],notes:[],marks:{},pays:[],extras:[],cycles:[],lead:30,lang:'en'};
+try{const r=localStorage.getItem('tm1');if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+function save(){try{localStorage.setItem('tm1',JSON.stringify(S))}catch(e){}}
+const tr=(k,...a)=>{let s=(L[S.lang]||L.en)[k]||L.en[k]||k;a.forEach((v,i)=>s=s.split('{'+i+'}').join(v));return s};
+const dn=()=>DN[S.lang]||DN.en,mn=()=>MN[S.lang]||MN.en;
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const key=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=key(new Date()),uid=()=>Math.random().toString(36).slice(2,9);
+let tab='cal',cur=new Date(),sel=today,modal=null,F={},P={};
+cur.setDate(1);
+function f12(t){if(!t)return'';let[h,m]=t.split(':').map(Number);const a=h>=12?'PM':'AM';h=h%12||12;return h+':'+String(m).padStart(2,'0')+' '+a}
+function occurs(t,k){const d=new Date(k+'T00:00');return t.type==='once'?t.date===k:(t.days||[]).includes(d.getDay())&&k>=(t.from||'0000')}
+function sessions(k){const r=S.tuitions.filter(t=>occurs(t,k)&&!S.extras.some(e=>e.tid===t.id&&e.from===k));
+ const x=S.extras.filter(e=>e.date===k).map(e=>{const t=S.tuitions.find(z=>z.id===e.tid);return t?Object.assign({},t,{t1:e.t1,t2:e.t2,xid:e.id,xfrom:e.from}):null}).filter(Boolean);
+ return r.concat(x).sort((a,b)=>(a.t1||'').localeCompare(b.t1||''))}
+const hasS=(t,k)=>t.type==='free'?S.marks[k+'|'+t.id]==='done':sessions(k).some(s=>s.id===t.id);
+const notesOn=k=>S.notes.filter(n=>n.date===k);
+const cyc=t=>parseInt(t.cyc)||12;
+const cnt=t=>{const cs=t.cs||'';return Object.keys(S.marks).filter(k=>S.marks[k]==='done'&&k.endsWith('|'+t.id)&&k.split('|')[0]>cs).length};
+const ic=p=>`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+const CH=l=>`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="${l?'M15 5l-7 7 7 7':'M9 5l7 7-7 7'}"/></svg>`;
+const NAV=[['cal','tab_cal','<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>'],['tui','tab_tui','<path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2V5z"/><path d="M8 7h7"/>'],['fee','tab_fee','<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M7 15h3"/>'],['notes','tab_note','<path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h5"/>'],['set','tab_set','<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>']];
+function render(){
+ const V={cal:calV,tui:tuiV,fee:feeV,notes:noteV,set:setV};
+ let h='<h1>'+tr('app')+'</h1>'+(tab==='set'?'':soonV()+alertsV())+V[tab]();
+ const fb={cal:['openTui()','fab_tui'],tui:['openTui()','fab_tui'],fee:['openPay()','fab_pay'],notes:['openNote()','fab_note']}[tab];
+ if(fb)h+=`<button class="fab" onclick="${fb[0]}">+ ${tr(fb[1])}</button>`;
+ h+='<div class="nav">'+NAV.map(([k,l,p])=>`<button class="${tab===k?'on':''}" onclick="tab='${k}';render()">${ic(p)}${tr(l)}</button>`).join('')+'</div>'+(modal||'');
+ document.getElementById('app').innerHTML=h;
+}
+function mv(n){cur.setMonth(cur.getMonth()+n);render()}
+function goToday(){cur=new Date();cur.setDate(1);sel=today;render()}
+function monthHead(sub){return `<div class="row sp"><button class="ib cir" onclick="mv(-1)" aria-label="Previous">${CH(1)}</button><div style="text-align:center"><div class="mh">${mn()[cur.getMonth()]} ${cur.getFullYear()}</div><div class="mut">${sub}</div></div><button class="ib cir" onclick="mv(1)" aria-label="Next">${CH(0)}</button></div>`}
+function calV(){
+ const y=cur.getFullYear(),m=cur.getMonth(),first=new Date(y,m,1).getDay(),dim=new Date(y,m+1,0).getDate();
+ let n=0;for(let i=1;i<=dim;i++){const k=key(new Date(y,m,i));n+=sessions(k).filter(t=>S.marks[k+'|'+t.id]!=='cancel').length+S.tuitions.filter(t=>t.type==='free'&&S.marks[k+'|'+t.id]==='done').length}
+ let h='<div class="card">'+monthHead(tr('cm',n)+' <button class="ib sm" style="margin-left:6px" onclick="goToday()">'+tr('today')+'</button>')+'<div class="grid">'+dn().map(d=>`<div class="dn">${d}</div>`).join('');
+ for(let i=0;i<first;i++)h+='<div></div>';
+ for(let i=1;i<=dim;i++){const k=key(new Date(y,m,i)),ss=sessions(k).concat(S.tuitions.filter(t=>t.type==='free'&&S.marks[k+'|'+t.id]==='done')),nn=notesOn(k);
+  h+=`<button class="c ${k===today?'t':''} ${k===sel?'s':''}" onclick="sel='${k}';render()">${i}<div class="dots">${ss.slice(0,4).map(t=>{const mk=S.marks[k+'|'+t.id];return `<span class="dot" style="background:${t.color};opacity:${mk==='done'?1:mk==='cancel'?.2:.5}"></span>`}).join('')}${nn.length?'<span class="sq"></span>':''}</div></button>`}
+ h+='</div></div>';
+ const d=new Date(sel+'T00:00'),ss=sessions(sel).concat(S.tuitions.filter(t=>t.type==='free')),nn=notesOn(sel);
+ h+=`<div class="card"><div class="row sp"><div class="mh">${dn()[d.getDay()]}, ${d.getDate()} ${mn()[d.getMonth()]}</div><div class="row"><button class="ib sm" onclick="openX()">${tr('ex_btn')}</button><button class="ib sm pri" onclick="openTui(null,'${sel}')">${tr('add')}</button></div></div>`;
+ const dl=ss.filter(t=>S.marks[sel+'|'+t.id]==='done');if(dl.length)h+=`<div style="margin:10px 0 2px"><div class="mut">${tr('done_list',dl.length)}</div><div class="row" style="flex-wrap:wrap;margin-top:6px">${dl.map(t=>`<span class="chip" style="background:${t.color};color:#fff">${esc(t.name)}</span>`).join('')}</div></div>`;
+ if(!ss.length&&!nn.length)h+=`<div class="empty">${tr('nod')}</div>`;
+ h+=ss.map(t=>{const st=S.marks[sel+'|'+t.id]||'';return `<div class="ses ${st}"><div class="bar" style="background:${t.color}"></div><div style="flex:1"><div class="nm">${esc(t.name)}${t.subject?' · '+esc(t.subject):''}</div><div class="tm">${f12(t.t1)}${t.t2?' – '+f12(t.t2):''}${t.place?' · '+esc(t.place):''}${t.xid?' <span class="chip">'+tr(t.xfrom?'x_tag_rs':'x_tag_ex')+'</span>':''}</div><div class="row" style="margin-top:8px;flex-wrap:wrap"><button class="ib sm ${st==='done'?'ok':''}" onclick="mark('${t.id}','done')">${st==='done'?'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px"><path d="M5 12l5 5 9-10"/></svg>':''}${tr('done')}</button>${t.type==='free'?'':`<button class="ib sm ${st==='cancel'?'bad':'dg'}" onclick="mark('${t.id}','cancel')">${tr('canc')}</button><button class="ib sm" onclick="${t.xid?`openX(null,null,'${t.xid}')`:`openX('${t.id}','${sel}')`}">${tr(t.xid?'edit':'resch')}</button>`}${phoneBtns(t)}</div></div></div>`}).join('');
+ h+=nn.map(n=>`<div class="ses"><div style="flex:1"><span class="chip ${n.kind==='notice'?'n':''}">${tr(n.kind==='notice'?'notice':'note')}</span> <span class="nm">${esc(n.title)}</span><div class="mut">${esc(n.text)}</div></div></div>`).join('');
+ return h+'</div>';
+}
+function mark(id,s){const k=sel+'|'+id;S.marks[k]===s?delete S.marks[k]:S.marks[k]=s;save();render()}
+function tuiV(){
+ if(!S.tuitions.length)return`<div class="empty">${tr('no_tui')}</div>`;
+ return S.tuitions.map(t=>`<div class="card"><div class="row"><div class="bar" style="background:${t.color};align-self:stretch"></div><div style="flex:1"><div class="nm">${esc(t.name)}${t.subject?' · '+esc(t.subject):''}</div><div class="mut">${t.type==='free'?tr('free_l'):t.type==='once'?tr('once',t.date):tr('every',(t.days||[]).map(d=>dn()[d]).join(', '),t.from)}</div><div class="tm">${f12(t.t1)}${t.t2?' – '+f12(t.t2):''}${t.place?' · '+esc(t.place):''}${t.fee?' · ৳'+esc(t.fee):''}</div><div class="mut" style="margin-top:6px">${tr('prog',Math.min(cnt(t),cyc(t)),cyc(t),(t.cn||0)+1)}</div><div class="prog"><i style="width:${Math.min(100,cnt(t)/cyc(t)*100)}%"></i></div>${t.phone?`<div class="row" style="margin-top:8px">${phoneBtns(t)}</div>`:''}</div><div><button class="ib sm" onclick="openTui('${t.id}')">${tr('edit')}</button></div></div></div>`).join('');
+}
+function noteV(){
+ if(!S.notes.length)return`<div class="empty">${tr('no_notes')}</div>`;
+ return [...S.notes].sort((a,b)=>(b.pin?1:0)-(a.pin?1:0)||(a.date||'9').localeCompare(b.date||'9')).map(n=>`<div class="card"><div class="row sp"><div><span class="chip ${n.kind==='notice'?'n':''}">${tr(n.kind==='notice'?'notice':'note')}</span>${n.pin?' <span class="chip">'+tr('pinned')+'</span>':''}${n.date?' <span class="mut">'+n.date+'</span>':''}</div><button class="ib sm" onclick="openNote('${n.id}')">${tr('edit')}</button></div><div class="nm" style="margin-top:6px">${esc(n.title)}</div><div class="mut" style="white-space:pre-wrap">${esc(n.text)}</div></div>`).join('');
+}
+function alertsV(){return S.tuitions.filter(t=>cnt(t)>=cyc(t)).map(t=>`<div class="card alert"><div class="nm">${tr('a_t',esc(t.name)+' · '+tr('mo_n',(t.cn||0)+1))}</div><div class="mut">${tr('a_b',cnt(t),cyc(t),t.fee?' (৳'+esc(t.fee)+')':'')}</div><div class="row" style="margin-top:10px;flex-wrap:wrap"><button class="ib sm pri" onclick="newCycle('${t.id}',1)">${tr('a_c')}</button><button class="ib sm" onclick="newCycle('${t.id}',0)">${tr('a_n')}</button></div></div>`).join('')}
+function doneDates(t){const cs=t.cs||'';return Object.keys(S.marks).filter(k=>S.marks[k]==='done'&&k.endsWith('|'+t.id)).map(k=>k.split('|')[0]).filter(d=>d>cs).sort()}
+function newCycle(id,pay){const t=S.tuitions.find(x=>x.id===id),ds=doneDates(t).slice(0,cyc(t)),n=(t.cn||0)+1,f=parseFloat(t.fee)||0;
+ S.cycles.push({id:uid(),tid:id,n,from:ds[0]||today,to:ds[ds.length-1]||today,count:ds.length,fee:f,paid:!!(pay&&f>0)});
+ if(pay&&f>0)S.pays.push({id:uid(),tid:id,date:today,amount:f,note:tr('mo_n',n)});
+ t.cs=ds[ds.length-1]||t.cs||'';t.cn=n;save();render()}
+function payCycle(id){const c=S.cycles.find(x=>x.id===id);c.paid=true;if(c.fee>0)S.pays.push({id:uid(),tid:c.tid,date:today,amount:c.fee,note:tr('mo_n',c.n)});save();render()}
+function cyclesV(){const cy=[...S.cycles].reverse();return `<div class="card"><div class="mh">${tr('mo_hist')}</div>`+(cy.length?cy.map(c=>{const t=S.tuitions.find(x=>x.id===c.tid)||{name:'—',color:'#888'};return `<div class="ses"><div class="bar" style="background:${t.color}"></div><div style="flex:1"><div class="nm">${esc(t.name)} · ${tr('mo_n',c.n)}</div><div class="mut">${c.from} → ${c.to} · ${c.count} ${tr('cl')}</div></div>${c.paid?`<span class="chip g">${tr('paid')}</span>`:`<button class="ib sm" onclick="payCycle('${c.id}')">${tr('mark_paid')}</button>`}</div>`}).join(''):`<div class="empty">${tr('mo_none')}</div>`)+'</div>'}
+function feeV(){
+ const y=cur.getFullYear(),m=cur.getMonth(),dim=new Date(y,m+1,0).getDate(),mk=y+'-'+String(m+1).padStart(2,'0');
+ let exp=0,col=0,due=0,rows='';
+ S.tuitions.forEach(t=>{let pl=0,dd=0;for(let i=1;i<=dim;i++){const k=mk+'-'+String(i).padStart(2,'0');if(hasS(t,k)){const s=S.marks[k+'|'+t.id];if(s!=='cancel')pl++;if(s==='done')dd++}}
+  const paid=S.pays.filter(p=>p.tid===t.id&&p.date.startsWith(mk)).reduce((a,p)=>a+p.amount,0),fee=parseFloat(t.fee)||0,du=S.cycles.filter(c=>c.tid===t.id&&!c.paid).reduce((a,c)=>a+c.fee,0);
+  col+=paid;due+=du;if(pl>0)exp+=fee;
+  rows+=`<div class="ses"><div class="bar" style="background:${t.color}"></div><div style="flex:1"><div class="nm">${esc(t.name)}</div><div class="mut">${tr('fe_cl',dd)} · ${tr('fe_fee')} ৳${fee}</div><div style="margin-top:6px"><span class="chip g">${tr('fe_col')} ৳${paid}</span> ${du>0?`<span class="chip n">${tr('fe_due')} ৳${du}</span>`:''}</div></div><div style="display:flex;flex-direction:column;gap:6px"><button class="ib sm" onclick="openPay('${t.id}')">${tr('fe_rec')}</button><button class="ib sm" onclick="openRep('${t.id}')">${tr('rep')}</button></div></div>`});
+ const ps=S.pays.filter(p=>p.date.startsWith(mk)).sort((a,b)=>b.date.localeCompare(a.date));
+ let h=`<div class="card">${monthHead('')}<div class="stats"><div><b>৳${col}</b><span class="mut">${tr('fe_col')}</span></div><div><b>৳${exp}</b><span class="mut">${tr('fe_exp')}</span></div><div><b>৳${due}</b><span class="mut">${tr('fe_due')}</span></div></div></div>`;
+ if(!S.tuitions.length)return h+`<div class="empty">${tr('no_tui')}</div>`;
+ h+=`<div class="card">${rows}</div>`+cyclesV()+`<div class="card"><div class="mh">${tr('fe_hist')}</div>`;
+ if(!ps.length)h+=`<div class="empty">${tr('no_pay')}</div>`;
+ h+=ps.map(p=>{const t=S.tuitions.find(x=>x.id===p.tid)||{name:'—'};return `<div class="ses"><div style="flex:1"><div class="nm">${esc(t.name)} · ৳${p.amount}</div><div class="mut">${p.date}${p.note?' · '+esc(p.note):''}</div></div><button class="ib sm dg" onclick="twice(this,()=>delPay('${p.id}'))">${tr('del')}</button></div>`}).join('');
+ return h+'</div>';
+}
+function twice(el,fn){if(el.dataset.c)fn();else{el.dataset.c=1;el.textContent=tr('conf')}}
+function errM(k){const e=document.querySelector('.sh .mh');if(e)e.innerHTML='<span style="color:var(--dg)">'+tr(k)+'</span>'}
+function closeM(){modal=null;render()}
+function btns(del,saveFn){return `<div class="row sp" style="margin-top:16px"><div>${del||''}</div><div class="row"><button class="ib" onclick="closeM()">${tr('cancel')}</button><button class="ib pri" onclick="${saveFn}">${tr('save')}</button></div></div>`}
+function delPay(id){S.pays=S.pays.filter(p=>p.id!==id);save();render()}
+function openPay(tid){if(!S.tuitions.length){tab='tui';render();return}
+ const t0=S.tuitions.find(x=>x.id===tid)||S.tuitions[0];P={id:uid(),tid:t0.id,date:today,amount:t0.fee||'',note:''};drawPay()}
+function pkeep(){for(const k of['amount','date','note']){const e=document.getElementById('p_'+k);if(e)P[k]=e.value}}
+function drawPay(){modal=`<div class="ov"><div class="sh"><div class="mh">${tr('fe_rec')}</div>
+ <label>${tr('p_tui')}</label><select onchange="pkeep();P.tid=this.value;const x=S.tuitions.find(z=>z.id===P.tid);if(x&&x.fee)P.amount=x.fee;drawPay()">${S.tuitions.map(t=>`<option value="${t.id}" ${t.id===P.tid?'selected':''}>${esc(t.name)}</option>`).join('')}</select>
+ <div class="two"><div><label>${tr('p_amt')}</label><input id="p_amount" inputmode="decimal" value="${esc(P.amount)}"></div><div><label>${tr('p_date')}</label><input id="p_date" type="date" value="${P.date}"></div></div>
+ <label>${tr('p_note')}</label><input id="p_note" value="${esc(P.note)}">${btns('','savePay()')}</div></div>`;render()}
+function savePay(){pkeep();const a=parseFloat(P.amount);if(!(a>0)||!P.date){errM('e_amt');return}
+ S.pays.push({id:P.id,tid:P.tid,date:P.date,amount:a,note:P.note});save();closeM()}
+function openTui(id,date){const t=id?S.tuitions.find(x=>x.id===id):null;
+ F=t?JSON.parse(JSON.stringify(t)):{id:uid(),name:'',subject:'',type:'free',days:[],date:date||sel,from:date||sel,t1:'',t2:'',place:'',fee:'',cyc:'12',color:COLS[S.tuitions.length%COLS.length],_new:true};drawTui()}
+function keep(){for(const k of['name','subject','t1','t2','place','fee','cyc','phone','from','date']){const e=document.getElementById('f_'+k);if(e)F[k]=e.value}}
+function tgl(i){const a=F.days,x=a.indexOf(i);x<0?a.push(i):a.splice(x,1);drawTui()}
+function drawTui(){modal=`<div class="ov"><div class="sh"><div class="mh">${tr(F._new?'f_add':'f_edit')}</div>
+ <label>${tr('f_name')}</label><input id="f_name" value="${esc(F.name)}">
+ <label>${tr('f_sub')}</label><input id="f_subject" value="${esc(F.subject)}">
+ <div class="two"><div><label>${tr('f_t1')}</label><input id="f_t1" type="time" value="${F.t1}"></div><div><label>${tr('f_t2')}</label><input id="f_t2" type="time" value="${F.t2}"></div></div>
+ <label>${tr('f_rep')}</label><select onchange="keep();F.type=this.value;drawTui()"><option value="free" ${F.type==='free'?'selected':''}>${tr('f_free')}</option><option value="weekly" ${F.type==='weekly'?'selected':''}>${tr('f_wk')}</option><option value="once" ${F.type==='once'?'selected':''}>${tr('f_one')}</option></select>
+ ${F.type==='free'?'':F.type==='weekly'?`<label>${tr('f_days')}</label><div class="days">${dn().map((d,i)=>`<button class="${F.days.includes(i)?'on':''}" onclick="keep();tgl(${i})">${d}</button>`).join('')}</div><label>${tr('f_from')}</label><input id="f_from" type="date" value="${F.from}">`:`<label>${tr('f_date')}</label><input id="f_date" type="date" value="${F.date}">`}
+ <div class="two"><div><label>${tr('f_place')}</label><input id="f_place" value="${esc(F.place)}"></div><div><label>${tr('f_fee')}</label><input id="f_fee" inputmode="numeric" value="${esc(F.fee)}"></div></div>
+ <label>${tr('f_phone')}</label><input id="f_phone" type="tel" value="${esc(F.phone||'')}">
+ <label>${tr('f_cyc')}</label><input id="f_cyc" inputmode="numeric" value="${esc(F.cyc||'12')}">
+ <label>${tr('f_col')}</label><div class="days">${COLS.map(c=>`<button style="background:${c};width:30px;height:30px;padding:0;${F.color===c?'outline:3px solid var(--tx)':''}" onclick="keep();F.color='${c}';drawTui()"></button>`).join('')}</div>
+ ${btns(F._new?'':`<button class="ib dg" onclick="twice(this,delTui)">${tr('del')}</button>`,'saveTui()')}</div></div>`;render()}
+function saveTui(){keep();
+ if(!F.name.trim()){errM('e_name');return}
+ if(F.type==='weekly'&&!F.days.length){errM('e_day');return}
+ if(F.type==='weekly'&&!F.from)F.from=today;
+ if(F.type==='once'&&!F.date){errM('e_date');return}
+ const o=Object.assign({},F);delete o._new;const i=S.tuitions.findIndex(x=>x.id===o.id);i<0?S.tuitions.push(o):S.tuitions[i]=o;save();closeM()}
+function delTui(){S.tuitions=S.tuitions.filter(x=>x.id!==F.id);save();closeM()}
+function openNote(id){const n=id?S.notes.find(x=>x.id===id):null;F=n?Object.assign({},n):{id:uid(),kind:'note',title:'',text:'',date:'',pin:false,_new:true};drawNote()}
+function nkeep(){for(const k of['title','text','date']){const e=document.getElementById('n_'+k);if(e)F[k]=e.value}}
+function drawNote(){modal=`<div class="ov"><div class="sh"><div class="mh">${tr(F._new?'n_add':'edit')}</div>
+ <label>${tr('n_type')}</label><select onchange="F.kind=this.value"><option value="note" ${F.kind==='note'?'selected':''}>${tr('note')}</option><option value="notice" ${F.kind==='notice'?'selected':''}>${tr('n_imp')}</option></select>
+ <label>${tr('n_title')}</label><input id="n_title" value="${esc(F.title)}">
+ <label>${tr('n_text')}</label><textarea id="n_text">${esc(F.text)}</textarea>
+ <label>${tr('n_date')}</label><input id="n_date" type="date" value="${F.date}">
+ <label class="row" style="margin-top:12px;color:var(--tx);font-size:14px"><input type="checkbox" style="width:auto" ${F.pin?'checked':''} onchange="F.pin=this.checked"> ${tr('n_pin')}</label>
+ ${btns(F._new?'':`<button class="ib dg" onclick="twice(this,delNote)">${tr('del')}</button>`,'saveNote()')}</div></div>`;render()}
+function saveNote(){nkeep();if(!F.title.trim()){errM('e_title');return}
+ const o=Object.assign({},F);delete o._new;const i=S.notes.findIndex(x=>x.id===o.id);i<0?S.notes.push(o):S.notes[i]=o;save();closeM()}
+function delNote(){S.notes=S.notes.filter(x=>x.id!==F.id);save();closeM()}
+const code=()=>JSON.stringify({v:1,tuitions:S.tuitions,notes:S.notes,marks:S.marks,pays:S.pays,extras:S.extras,cycles:S.cycles});
+function setLang(l){S.lang=l;save();render()}
+function waNum(p){let d=String(p||'').replace(/\D/g,'');if(d.length===11&&d[0]==='0')d='88'+d;return d}
+const phoneBtns=t=>t.phone?`<a class="ib sm" href="tel:${esc(String(t.phone).replace(/[^\d+]/g,''))}">${tr('call')}</a><a class="ib sm" target="_blank" rel="noopener" href="https://wa.me/${waNum(t.phone)}">${tr('wa')}</a>`:'';
+function soonV(){const lead=S.lead==null?30:S.lead;if(!lead)return'';const n=new Date(),k=key(n),mins=n.getHours()*60+n.getMinutes();
+ return sessions(k).filter(t=>t.t1&&!S.marks[k+'|'+t.id]).map(t=>{const[h,m]=t.t1.split(':').map(Number);return{t,d:h*60+m-mins}}).filter(o=>o.d<=lead&&o.d>=-15).map(o=>`<div class="card alert soon"><div class="nm">${esc(o.t.name)} · ${f12(o.t.t1)}</div><div class="mut">${o.d>0?tr('soon_in',o.d):tr('soon_now')}</div></div>`).join('')}
+function repText(t){const y=cur.getFullYear(),m=cur.getMonth(),dim=new Date(y,m+1,0).getDate(),mk=y+'-'+String(m+1).padStart(2,'0');let dd=[],cx=0;
+ for(let i=1;i<=dim;i++){const k=mk+'-'+String(i).padStart(2,'0');if(hasS(t,k)){const s=S.marks[k+'|'+t.id];if(s==='done')dd.push(i);if(s==='cancel')cx++}}
+ const paid=S.pays.filter(p=>p.tid===t.id&&p.date.startsWith(mk)).reduce((a,p)=>a+p.amount,0),fee=parseFloat(t.fee)||0;
+ const r=[tr('r_title',t.name+' ('+mn()[m]+' '+y+')'),tr('r_cls',dd.length),tr('r_dates',dd.join(', ')||'-')];
+ if(cx)r.push(tr('r_can',cx));if(fee)r.push(tr('r_fee',fee),tr('r_paid',paid),tr('r_due',S.cycles.filter(c=>c.tid===t.id&&!c.paid).reduce((a,c)=>a+c.fee,0)));
+ return r.join('\n')}
+function openRep(id){const t=S.tuitions.find(x=>x.id===id),tx=repText(t);
+ modal=`<div class="ov"><div class="sh"><div class="mh">${tr('rep')}</div><textarea id="r_txt" readonly style="min-height:170px;margin-top:10px">${esc(tx)}</textarea><div class="row" style="margin-top:12px;flex-wrap:wrap"><button class="ib pri" onclick="copyTxt(this)">${tr('copy')}</button><a class="ib" target="_blank" rel="noopener" href="https://wa.me/${waNum(t.phone)}?text=${encodeURIComponent(tx)}">${tr('share_wa')}</a><button class="ib" onclick="closeM()">${tr('close')}</button></div></div></div>`;render()}
+function copyTxt(b){const e=document.getElementById('r_txt'),ok=()=>{b.textContent=tr('copied')},fb=()=>{e.select();try{document.execCommand('copy');ok()}catch(x){}};try{navigator.clipboard.writeText(e.value).then(ok,fb)}catch(x){fb()}}
+let X={};
+function openX(tid,from,xid){const e=xid?S.extras.find(z=>z.id===xid):null;
+ if(e)X=Object.assign({},e);else{if(!S.tuitions.length){tab='tui';render();return}const t=S.tuitions.find(z=>z.id===tid)||S.tuitions[0];X={id:uid(),tid:t.id,from:from||'',date:sel,t1:t.t1,t2:t.t2,_new:1}}drawX()}
+function xkeep(){for(const k of['date','t1','t2']){const e=document.getElementById('x_'+k);if(e)X[k]=e.value}}
+function drawX(){const t=S.tuitions.find(z=>z.id===X.tid)||{};
+ modal=`<div class="ov"><div class="sh"><div class="mh">${tr(X.from?'x_rs':'x_ex')}</div>
+ ${X.from?`<div class="mut" style="margin-top:6px">${esc(t.name)} · ${tr('x_from',X.from)}</div>`:`<label>${tr('p_tui')}</label><select onchange="xkeep();X.tid=this.value;const q=S.tuitions.find(z=>z.id===X.tid);X.t1=q.t1;X.t2=q.t2;drawX()">${S.tuitions.map(z=>`<option value="${z.id}" ${z.id===X.tid?'selected':''}>${esc(z.name)}</option>`).join('')}</select>`}
+ <label>${tr('f_date')}</label><input id="x_date" type="date" value="${X.date}">
+ <div class="two"><div><label>${tr('f_t1')}</label><input id="x_t1" type="time" value="${X.t1||''}"></div><div><label>${tr('f_t2')}</label><input id="x_t2" type="time" value="${X.t2||''}"></div></div>
+ ${btns(X._new?'':`<button class="ib dg" onclick="twice(this,delX)">${tr('x_rm')}</button>`,'saveX()')}</div></div>`;render()}
+function saveX(){xkeep();if(!X.date){errM('e_date');return}const o=Object.assign({},X);delete o._new;const i=S.extras.findIndex(z=>z.id===o.id);i<0?S.extras.push(o):S.extras[i]=o;save();sel=o.date;cur=new Date(o.date+'T00:00');cur.setDate(1);closeM()}
+function delX(){S.extras=S.extras.filter(z=>z.id!==X.id);save();closeM()}
+setInterval(()=>{const a=document.activeElement;if(!modal&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))render()},30000);
+function copyCode(b){const c=code(),ok=()=>{b.textContent=tr('s_cd')},fb=()=>{const e=document.getElementById('bk_out');e.select();try{document.execCommand('copy');ok()}catch(x){}};
+ try{navigator.clipboard.writeText(c).then(ok,fb)}catch(e){fb()}}
+function restore(){let ok=false;try{const o=JSON.parse(document.getElementById('bk_in').value.trim());if(!Array.isArray(o.tuitions)||!Array.isArray(o.notes))throw 0;S.tuitions=o.tuitions;S.notes=o.notes;S.marks=o.marks||{};S.pays=o.pays||[];S.extras=o.extras||[];S.cycles=o.cycles||[];save();ok=true}catch(e){}
+ render();document.getElementById('bk_msg').textContent=tr(ok?'s_ok':'s_bad')}
+function setV(){return `<div class="card"><div class="mh">${tr('s_lang')}</div><div class="tabs" style="margin-top:10px"><button class="${S.lang==='en'?'on':''}" onclick="setLang('en')">English</button><button class="${S.lang==='bn'?'on':''}" onclick="setLang('bn')">বাংলা</button></div></div>
+<div class="card"><div class="mh">${tr('s_lead')}</div><select style="margin-top:10px" onchange="S.lead=+this.value;save();render()">${[0,15,30,60].map(v=>`<option value="${v}" ${(S.lead==null?30:S.lead)===v?'selected':''}>${v?tr('s_min',v):tr('s_off')}</option>`).join('')}</select></div>
+<div class="card"><div class="mh">${tr('s_bk')}</div><div class="mut" style="margin:4px 0 8px">${tr('s_bkd')}</div><textarea id="bk_out" readonly onclick="this.select()">${esc(code())}</textarea><button class="ib pri" style="margin-top:8px" onclick="copyCode(this)">${tr('s_copy')}</button></div>
+<div class="card"><div class="mh">${tr('s_rs')}</div><div class="mut" style="margin:4px 0 8px">${tr('s_warn')}</div><textarea id="bk_in" placeholder="${tr('s_paste')}"></textarea><div class="row" style="margin-top:8px"><button class="ib pri" onclick="twice(this,restore)">${tr('s_rs')}</button><span id="bk_msg" class="mut"></span></div></div>`}
+render();
+</script>
+</body>
+</html>
